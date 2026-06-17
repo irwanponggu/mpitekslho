@@ -1,0 +1,677 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+#app{width:100%;max-width:960px;margin:0 auto;font-family:'Segoe UI',sans-serif}
+.slide{display:none;width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;flex-direction:column}
+.slide.active{display:flex}
+.nav-bar{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:#1a3a5c;flex-shrink:0;gap:8px}
+.nav-title{color:#fff;font-size:11px;opacity:.8;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.nav-dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
+.nav-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;border:none;transition:background .2s}
+.nav-dot.active{background:#4fc3f7}
+.nav-btn{background:rgba(255,255,255,.15);border:none;color:#fff;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:11px;font-weight:500;white-space:nowrap}
+.nav-btn:hover{background:rgba(255,255,255,.3)}
+.nav-btn:disabled{opacity:.3;cursor:default}
+.audio-ctrl{display:flex;align-items:center;gap:4px}
+.audio-btn{background:rgba(255,255,255,.15);border:none;color:#fff;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
+.audio-btn:hover{background:rgba(255,255,255,.3)}
+.page-lbl{color:rgba(255,255,255,.65);font-size:10px;white-space:nowrap}
+
+#s1{background:linear-gradient(135deg,#0d2b4e 0%,#1a3a5c 40%,#0d6efd 100%);justify-content:center;align-items:center}
+.cover-badge{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:3px 12px;color:#90caf9;font-size:10px;font-weight:600;letter-spacing:1px;margin-bottom:10px}
+.cover-title{color:#fff;font-size:clamp(16px,3.2vw,30px);font-weight:700;text-align:center;line-height:1.2;margin-bottom:6px}
+.cover-sub{color:#90caf9;font-size:clamp(10px,1.6vw,14px);text-align:center;margin-bottom:16px}
+.cover-card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px 18px;text-align:center}
+.cover-icons{display:flex;gap:10px;margin-bottom:14px}
+.cover-icon{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:16px}
+
+#s2{background:#f0f4ff}
+.menu-header{background:#1a3a5c;padding:10px 18px;text-align:center}
+.menu-header h2{color:#fff;font-size:clamp(12px,1.8vw,16px);font-weight:700}
+.menu-header p{color:#90caf9;font-size:10px;margin-top:1px}
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 14px;flex:1}
+.menu-item{background:#fff;border:1.5px solid #e0e7ff;border-radius:10px;padding:8px 6px;text-align:center;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:4px}
+.menu-item:hover{border-color:#0d6efd;transform:translateY(-2px)}
+.menu-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.menu-label{font-size:10px;font-weight:600;color:#1a3a5c;line-height:1.2}
+.menu-num{font-size:9px;color:#6c757d}
+
+.mat-header{padding:10px 18px;border-bottom:2px solid #e0e7ff;flex-shrink:0}
+.mat-badge{background:#0d6efd;color:#fff;font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;display:inline-block;margin-bottom:3px}
+.mat-header h2{color:#1a3a5c;font-size:clamp(12px,1.9vw,17px);font-weight:700}
+.mat-body{padding:10px 18px;flex:1;overflow:hidden;display:flex;gap:12px}
+
+#s3{background:#fff}
+.tp-header{background:linear-gradient(90deg,#1a3a5c,#0d6efd);padding:10px 20px;flex-shrink:0}
+.tp-header h2{color:#fff;font-size:clamp(12px,1.9vw,17px);font-weight:700}
+.tp-header p{color:#bee3f8;font-size:10px;margin-top:1px}
+.tp-body{padding:10px 18px;flex:1;display:flex;gap:12px}
+.tp-num{width:26px;height:26px;border-radius:50%;background:#0d6efd;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.tp-item{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
+.tp-text{font-size:10.5px;color:#2d3748;line-height:1.5}
+.tp-text strong{color:#1a3a5c;display:block;font-size:11px;font-weight:600}
+.ki-card{background:#e8f4fd;border-left:3px solid #0d6efd;border-radius:0 8px 8px 0;padding:7px 9px;margin-bottom:6px}
+.ki-card .ki-title{font-size:9.5px;font-weight:700;color:#0d6efd;margin-bottom:2px}
+.ki-card .ki-text{font-size:9.5px;color:#1a3a5c;line-height:1.4}
+
+#s4{background:#fafbff}
+.def-box{background:#fff;border:1.5px solid #c7d7fe;border-radius:10px;padding:10px 12px;margin-bottom:7px}
+.def-box .def-title{font-size:10px;font-weight:700;color:#0d6efd;margin-bottom:4px}
+.def-box .def-text{font-size:10.5px;color:#374151;line-height:1.55}
+.def-box .def-text em{color:#0d6efd;font-style:normal;font-weight:600}
+.ciri-list{list-style:none}
+.ciri-list li{font-size:10.5px;color:#374151;padding:3px 0;border-bottom:.5px solid #e0e7ff;display:flex;gap:5px;line-height:1.4}
+.ciri-list li::before{content:"✦";color:#0d6efd;flex-shrink:0;font-size:9px;margin-top:2px}
+.infoboks{background:#fff8e1;border:1px solid #ffc107;border-radius:6px;padding:6px 8px}
+.infoboks p{font-size:9.5px;color:#5d4037}
+
+#s5{background:#f8fff9}
+.struct-circle{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;z-index:1}
+.struct-content{flex:1;background:#fff;border:1px solid #d1fae5;border-radius:8px;padding:7px 9px;margin-bottom:5px}
+.struct-content h4{font-size:10.5px;font-weight:700;margin-bottom:2px}
+.struct-content p{font-size:10px;color:#374151;line-height:1.4}
+.struct-content .example{background:#f0fdf4;border-radius:4px;padding:3px 5px;margin-top:3px;font-size:9.5px;color:#166534;font-style:italic}
+
+#s6{background:#fffbf0}
+.kaidah-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;flex:1}
+.kaidah-card{background:#fff;border:1px solid #fde68a;border-radius:9px;padding:9px 10px}
+.kaidah-card .k-icon{font-size:18px;margin-bottom:3px}
+.kaidah-card h4{font-size:10.5px;font-weight:700;color:#92400e;margin-bottom:4px}
+.kaidah-card ul{list-style:none}
+.kaidah-card ul li{font-size:9.5px;color:#374151;padding:2px 0;padding-left:9px;position:relative;line-height:1.3}
+.kaidah-card ul li::before{content:"→";position:absolute;left:0;color:#f59e0b;font-size:9px}
+.kaidah-card .contoh{background:#fffbeb;border-radius:4px;padding:3px 5px;margin-top:3px;font-size:9.5px;color:#78350f;font-style:italic}
+
+#s7{background:#f0f9ff}
+.steps-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;flex:1}
+.step-card{background:#fff;border:1px solid #bae6fd;border-radius:9px;padding:9px 10px;position:relative}
+.step-num-badge{position:absolute;top:-7px;left:10px;background:#0284c7;color:#fff;font-size:9px;font-weight:700;padding:2px 7px;border-radius:9px}
+.step-card h4{font-size:10.5px;font-weight:700;color:#0c4a6e;margin-top:5px;margin-bottom:3px}
+.step-card p{font-size:9.5px;color:#374151;line-height:1.4}
+.tip-box{background:#e0f2fe;border-radius:5px;padding:4px 7px;margin-top:3px}
+.tip-box p{font-size:9.5px;color:#0369a1;font-style:italic}
+
+#s8{background:#fdf4ff}
+.match-col h4{font-size:10px;font-weight:700;color:#7c3aed;text-align:center;margin-bottom:4px;background:#f3e8ff;padding:3px;border-radius:5px}
+.match-item{background:#fff;border:1.5px solid #ddd6fe;border-radius:7px;padding:6px 8px;font-size:9.5px;color:#374151;cursor:pointer;transition:all .2s;line-height:1.4;margin-bottom:5px}
+.match-item:hover{border-color:#7c3aed;background:#faf5ff}
+.match-item.selected{background:#f3e8ff;border-color:#7c3aed;font-weight:600}
+.match-item.matched{background:#dcfce7;border-color:#16a34a;cursor:default}
+.match-item.wrong{background:#fee2e2;border-color:#dc2626;animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+#s9{background:#f0fdf4}
+.pg-qnum{font-size:9.5px;color:#16a34a;font-weight:700;margin-bottom:2px}
+.pg-qtxt{font-size:11px;color:#1a3a5c;font-weight:600;margin-bottom:6px;line-height:1.4}
+.pg-opt{display:flex;gap:7px;align-items:center;background:#fff;border:1px solid #d1fae5;border-radius:7px;padding:5px 9px;cursor:pointer;transition:all .2s;font-size:10.5px;color:#374151;margin-bottom:4px}
+.pg-opt:hover{border-color:#16a34a;background:#f0fdf4}
+.pg-opt.correct{background:#dcfce7;border-color:#16a34a;font-weight:600;color:#166534}
+.pg-opt.wrong{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+.opt-letter{width:20px;height:20px;border-radius:50%;background:#e0f2fe;color:#0284c7;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pg-feedback{font-size:10px;padding:4px 8px;border-radius:6px;margin-top:5px;display:none}
+.pg-feedback.show{display:block}
+.pg-feedback.ok{background:#dcfce7;color:#166534}
+.pg-feedback.err{background:#fee2e2;color:#991b1b}
+
+#s10{background:#fff9f0}
+.bs-qtxt{font-size:10.5px;font-weight:600;color:#1a3a5c;margin-bottom:4px;line-height:1.4}
+.bs-opts{display:flex;gap:7px;margin-bottom:6px}
+.bs-btn{flex:1;padding:5px;border-radius:7px;border:1.5px solid #e5e7eb;cursor:pointer;font-size:10.5px;font-weight:600;transition:all .2s;background:#fff}
+.bs-btn.b-true:hover{border-color:#16a34a;color:#16a34a}
+.bs-btn.b-false:hover{border-color:#dc2626;color:#dc2626}
+.bs-btn.correct{background:#dcfce7;border-color:#16a34a;color:#166534}
+.bs-btn.wrong{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+
+#s11{background:#f8faff}
+.conc-box{background:#fff;border:1px solid #c7d7fe;border-radius:9px;padding:9px 11px;margin-bottom:7px}
+.conc-box h4{font-size:10.5px;font-weight:700;color:#1a3a5c;margin-bottom:4px}
+.conc-box ul{list-style:none}
+.conc-box ul li{font-size:10px;color:#374151;padding:2px 0;padding-left:11px;position:relative;line-height:1.4}
+.conc-box ul li::before{content:"•";position:absolute;left:2px;color:#0d6efd}
+.dafpus{background:#fff;border:1px solid #e0e7ff;border-radius:9px;padding:9px 11px}
+.dafpus h4{font-size:10.5px;font-weight:700;color:#1a3a5c;margin-bottom:4px}
+.dafpus-item{font-size:9px;color:#374151;line-height:1.35;margin-bottom:3px;border-bottom:.5px solid #f0f0f0;padding-bottom:3px}
+
+.audio-toast{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.65);color:#fff;font-size:9px;padding:3px 8px;border-radius:8px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:99}
+.audio-toast.show{opacity:1}
+</style>
+
+<h2 class="sr-only">MPI LUMI — Teks Laporan Hasil Observasi dengan Audio Interaktif</h2>
+
+<div id="app">
+  <div class="nav-bar">
+    <button class="nav-btn" id="prevBtn" onclick="changePage(-1)">← Prev</button>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;min-width:0">
+      <div class="nav-dots" id="navDots"></div>
+      <span class="page-lbl" id="pageLabel">1 / 10</span>
+    </div>
+    <div class="audio-ctrl">
+      <button class="audio-btn" id="muteBtn" onclick="toggleMute()" title="Mute/Unmute audio">🔊</button>
+      <span style="color:rgba(255,255,255,.55);font-size:9px" id="audioLbl">Audio ON</span>
+    </div>
+    <button class="nav-btn" id="nextBtn" onclick="changePage(1)">Next →</button>
+  </div>
+
+  <!-- S1 COVER -->
+  <div class="slide active" id="s1">
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:2;padding:18px">
+      <div class="cover-icons">
+        <div class="cover-icon">🔭</div>
+        <div class="cover-icon">📝</div>
+        <div class="cover-icon">🌿</div>
+      </div>
+      <div class="cover-badge">MEDIA PEMBELAJARAN INTERAKTIF</div>
+      <div class="cover-title">Teks Laporan<br>Hasil Observasi</div>
+      <div class="cover-sub">Bahasa Indonesia • Kelas X SMA/SMK/MA</div>
+      <div class="cover-card">
+        <div style="font-size:9px;color:#e3f2fd">Pengembang</div>
+        <div style="color:#4fc3f7;font-size:13px;font-weight:700;margin-top:2px">Marius Irwanyanto Ponggu</div>
+      </div>
+      <div style="margin-top:8px;font-size:8.5px;color:rgba(255,255,255,.45)">Dikembangkan dengan Aplikasi LUMI • 2024</div>
+    </div>
+    <svg style="position:absolute;bottom:0;left:0;width:100%;height:38%" viewBox="0 0 960 200" preserveAspectRatio="none">
+      <path d="M0,120 C200,60 400,180 600,100 C800,20 900,140 960,80 L960,200 L0,200 Z" fill="rgba(255,255,255,0.05)"/>
+      <path d="M0,160 C250,80 500,200 750,120 C900,80 940,160 960,140 L960,200 L0,200 Z" fill="rgba(255,255,255,0.07)"/>
+    </svg>
+    <div class="audio-toast" id="toast1"></div>
+  </div>
+
+  <!-- S2 MENU -->
+  <div class="slide" id="s2">
+    <div class="menu-header">
+      <h2>Menu Utama — Teks Laporan Hasil Observasi</h2>
+      <p>Pilih menu untuk memulai pembelajaran</p>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-item" onclick="menuGo(3)"><div class="menu-icon" style="background:#dbeafe">🎯</div><div class="menu-label">Tujuan Pembelajaran</div><div class="menu-num">Hal. 2</div></div>
+      <div class="menu-item" onclick="menuGo(4)"><div class="menu-icon" style="background:#dcfce7">📖</div><div class="menu-label">Pengertian LHO</div><div class="menu-num">Hal. 3</div></div>
+      <div class="menu-item" onclick="menuGo(5)"><div class="menu-icon" style="background:#fef9c3">🏗️</div><div class="menu-label">Struktur Teks LHO</div><div class="menu-num">Hal. 4</div></div>
+      <div class="menu-item" onclick="menuGo(6)"><div class="menu-icon" style="background:#fce7f3">✏️</div><div class="menu-label">Kaidah Kebahasaan</div><div class="menu-num">Hal. 5</div></div>
+      <div class="menu-item" onclick="menuGo(7)"><div class="menu-icon" style="background:#ede9fe">🔍</div><div class="menu-label">Langkah Penulisan</div><div class="menu-num">Hal. 6</div></div>
+      <div class="menu-item" onclick="menuGo(8)"><div class="menu-icon" style="background:#fdf4ff">🧩</div><div class="menu-label">Latihan Mencocokkan</div><div class="menu-num">Hal. 7</div></div>
+      <div class="menu-item" onclick="menuGo(9)"><div class="menu-icon" style="background:#f0fdf4">📋</div><div class="menu-label">Pilihan Ganda</div><div class="menu-num">Hal. 8</div></div>
+      <div class="menu-item" onclick="menuGo(10)"><div class="menu-icon" style="background:#fff7ed">✅</div><div class="menu-label">Benar atau Salah</div><div class="menu-num">Hal. 9</div></div>
+      <div class="menu-item" onclick="menuGo(11)"><div class="menu-icon" style="background:#f0f9ff">📚</div><div class="menu-label">Kesimpulan & Dafpus</div><div class="menu-num">Hal. 10</div></div>
+    </div>
+    <div class="audio-toast" id="toast2"></div>
+  </div>
+
+  <!-- S3 TUJUAN -->
+  <div class="slide" id="s3">
+    <div class="tp-header">
+      <h2>🎯 Tujuan Pembelajaran</h2>
+      <p>Kompetensi yang akan dicapai peserta didik</p>
+    </div>
+    <div class="tp-body">
+      <div style="flex:1">
+        <div class="tp-item"><div class="tp-num">1</div><div class="tp-text"><strong>Memahami Pengertian</strong>Menjelaskan pengertian dan tujuan teks LHO dengan tepat.</div></div>
+        <div class="tp-item"><div class="tp-num">2</div><div class="tp-text"><strong>Mengidentifikasi Struktur</strong>Mengidentifikasi struktur teks LHO (pernyataan umum, deskripsi bagian, simpulan).</div></div>
+        <div class="tp-item"><div class="tp-num">3</div><div class="tp-text"><strong>Menganalisis Kaidah Bahasa</strong>Menganalisis kaidah kebahasaan dalam teks LHO secara tepat.</div></div>
+        <div class="tp-item"><div class="tp-num">4</div><div class="tp-text"><strong>Menyusun Teks LHO</strong>Menyusun teks LHO sistematis berdasarkan hasil pengamatan langsung.</div></div>
+      </div>
+      <div style="width:170px">
+        <div class="ki-card"><div class="ki-title">📌 KI 3 — Pengetahuan</div><div class="ki-text">Memahami, menerapkan, menganalisis pengetahuan faktual dan konseptual LHO</div></div>
+        <div class="ki-card" style="border-left-color:#16a34a;background:#f0fdf4"><div class="ki-title" style="color:#16a34a">📌 KI 4 — Keterampilan</div><div class="ki-text">Mengolah, menalar, menyaji terkait penulisan teks LHO secara mandiri</div></div>
+        <div class="ki-card" style="border-left-color:#d97706;background:#fffbeb"><div class="ki-title" style="color:#d97706">⏱ Alokasi Waktu</div><div class="ki-text">4 × 45 menit (2 pertemuan)</div></div>
+      </div>
+    </div>
+    <div class="audio-toast" id="toast3"></div>
+  </div>
+
+  <!-- S4 PENGERTIAN -->
+  <div class="slide" id="s4">
+    <div class="mat-header"><div class="mat-badge">MATERI 1 — Hal. 3</div><h2>📖 Pengertian Teks Laporan Hasil Observasi</h2></div>
+    <div class="mat-body">
+      <div style="flex:1.2">
+        <div class="def-box"><div class="def-title">📝 Definisi</div><div class="def-text">Teks <em>Laporan Hasil Observasi (LHO)</em> adalah teks yang berisi penjabaran umum berupa hasil dari <em>pengamatan (observasi)</em>. Disusun secara <em>objektif, faktual, dan sistematis</em>.</div></div>
+        <div class="def-box" style="border-color:#c7f2d4"><div class="def-title" style="color:#16a34a">🎯 Tujuan</div><ul class="ciri-list"><li>Memberikan informasi faktual tentang objek yang diamati</li><li>Menjelaskan klasifikasi objek secara ilmiah dan logis</li><li>Mendeskripsikan kondisi/keadaan objek secara rinci</li></ul></div>
+        <div class="infoboks"><p>💡 <strong>Contoh objek:</strong> lingkungan hidup, hewan, tumbuhan, fenomena alam, dll.</p></div>
+      </div>
+      <div style="flex:1">
+        <div class="def-box" style="border-color:#fde68a"><div class="def-title" style="color:#d97706">⚡ Ciri-ciri Teks LHO</div><ul class="ciri-list"><li>Bersifat <strong>objektif</strong> — tidak memihak</li><li>Ditulis berdasarkan <strong>fakta</strong> pengamatan</li><li>Menggunakan bahasa <strong>baku dan ilmiah</strong></li><li>Tidak mengandung <strong>pendapat pribadi</strong></li><li>Disusun secara <strong>sistematis dan logis</strong></li></ul></div>
+        <div class="def-box" style="border-color:#fecdd3"><div class="def-title" style="color:#dc2626">❌ LHO vs Deskripsi</div><div class="def-text" style="font-size:10px">LHO bersifat umum & global; teks deskripsi bersifat khusus & spesifik. LHO merupakan jenis laporan ilmiah.</div></div>
+      </div>
+    </div>
+    <div class="audio-toast" id="toast4"></div>
+  </div>
+
+  <!-- S5 STRUKTUR -->
+  <div class="slide" id="s5">
+    <div class="mat-header"><div class="mat-badge">MATERI 2 — Hal. 4</div><h2>🏗️ Struktur Teks Laporan Hasil Observasi</h2></div>
+    <div class="mat-body">
+      <div style="flex:1.3;display:flex;flex-direction:column;gap:0">
+        <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:5px">
+          <div style="display:flex;flex-direction:column;align-items:center"><div class="struct-circle" style="background:#0d6efd">1</div><div style="width:2px;background:#bfdbfe;height:20px;margin:2px auto"></div></div>
+          <div class="struct-content" style="border-color:#bfdbfe"><h4 style="color:#1d4ed8">Pernyataan Umum / Klasifikasi</h4><p>Pembuka yang memperkenalkan objek secara umum, klasifikasi, dan gambaran keseluruhan.</p><div class="example">"Harimau (Panthera tigris) adalah hewan karnivora terbesar dalam keluarga kucing…"</div></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:5px">
+          <div style="display:flex;flex-direction:column;align-items:center"><div class="struct-circle" style="background:#0891b2">2</div><div style="width:2px;background:#a5f3fc;height:20px;margin:2px auto"></div></div>
+          <div class="struct-content" style="border-color:#a5f3fc"><h4 style="color:#0e7490">Deskripsi Bagian</h4><p>Penjelasan rinci tentang bagian-bagian, sifat, dan karakteristik objek yang diamati.</p><div class="example">"Harimau memiliki tubuh besar 150-300 kg. Bulu berwarna oranye bergaris hitam…"</div></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:flex-start">
+          <div class="struct-circle" style="background:#7c3aed">3</div>
+          <div class="struct-content" style="border-color:#ddd6fe"><h4 style="color:#6d28d9">Deskripsi Manfaat / Simpulan</h4><p>Manfaat atau simpulan dari objek yang diamati, dapat disertai harapan atau saran.</p><div class="example">"Harimau berperan penting sebagai predator puncak menjaga keseimbangan ekosistem…"</div></div>
+        </div>
+      </div>
+      <div style="width:190px">
+        <div style="background:#fff;border:1px solid #e0e7ff;border-radius:9px;padding:9px;margin-bottom:7px">
+          <h4 style="font-size:10.5px;font-weight:700;color:#1a3a5c;margin-bottom:5px">📊 Peta Struktur</h4>
+          <div style="background:#dbeafe;border-radius:5px;padding:5px;text-align:center;font-size:9.5px;font-weight:600;color:#1d4ed8;margin-bottom:3px">Pernyataan Umum</div>
+          <div style="text-align:center;font-size:12px;color:#94a3b8">↓</div>
+          <div style="background:#cffafe;border-radius:5px;padding:5px;text-align:center;font-size:9.5px;font-weight:600;color:#0e7490;margin-bottom:3px">Deskripsi Bagian</div>
+          <div style="text-align:center;font-size:12px;color:#94a3b8">↓</div>
+          <div style="background:#ede9fe;border-radius:5px;padding:5px;text-align:center;font-size:9.5px;font-weight:600;color:#6d28d9">Deskripsi Manfaat</div>
+        </div>
+        <div style="background:#fef9c3;border:1px solid #fde047;border-radius:7px;padding:7px"><p style="font-size:9.5px;color:#713f12;line-height:1.4">💡 Setiap bagian ditulis dalam paragraf tersendiri. Urutan tidak boleh dibalik!</p></div>
+      </div>
+    </div>
+    <div class="audio-toast" id="toast5"></div>
+  </div>
+
+  <!-- S6 KAIDAH -->
+  <div class="slide" id="s6">
+    <div class="mat-header"><div class="mat-badge">MATERI 3 — Hal. 5</div><h2>✏️ Kaidah Kebahasaan Teks LHO</h2></div>
+    <div class="mat-body" style="flex-direction:column">
+      <div class="kaidah-grid">
+        <div class="kaidah-card"><div class="k-icon">🔤</div><h4>Kata Benda (Nomina)</h4><ul><li>Menggunakan nomina untuk menyebut objek</li><li>Dapat berupa nomina tunggal atau kelompok</li></ul><div class="contoh">"hewan, tumbuhan, lingkungan, ekosistem"</div></div>
+        <div class="kaidah-card"><div class="k-icon">🔁</div><h4>Kalimat Definisi & Deskripsi</h4><ul><li>Kalimat definisi: X adalah Y</li><li>Kalimat deskripsi: menjelaskan ciri fisik</li></ul><div class="contoh">"Kucing adalah hewan mamalia berkaki empat…"</div></div>
+        <div class="kaidah-card"><div class="k-icon">🔗</div><h4>Konjungsi</h4><ul><li>Penambah: dan, serta, juga</li><li>Pertentangan: tetapi, namun</li><li>Sebab-akibat: sehingga, karena</li></ul><div class="contoh">"…sehingga populasi rusa terkendali"</div></div>
+        <div class="kaidah-card"><div class="k-icon">📏</div><h4>Kata Ilmiah & Teknis</h4><ul><li>Menggunakan istilah ilmiah/teknis</li><li>Nama latin dicetak miring (italik)</li><li>Bersifat denotatif, bukan konotatif</li></ul><div class="contoh"><em>Panthera tigris</em>, fotosintesis, klorofil</div></div>
+      </div>
+    </div>
+    <div class="audio-toast" id="toast6"></div>
+  </div>
+
+  <!-- S7 LANGKAH -->
+  <div class="slide" id="s7">
+    <div class="mat-header"><div class="mat-badge">MATERI 4 — Hal. 6</div><h2>🔍 Langkah-langkah Penulisan Teks LHO</h2></div>
+    <div class="mat-body" style="flex-direction:column">
+      <div class="steps-grid">
+        <div class="step-card"><div class="step-num-badge">Langkah 1</div><h4>📋 Menentukan Objek</h4><p>Pilih objek nyata yang dapat diamati langsung dan menarik untuk diteliti.</p><div class="tip-box"><p>Pilih objek di sekitar sekolah atau rumah!</p></div></div>
+        <div class="step-card"><div class="step-num-badge" style="background:#0891b2">Langkah 2</div><h4>🔭 Melakukan Observasi</h4><p>Amati objek secara langsung dan cermat. Gunakan panca indera. Catat semua temuan.</p><div class="tip-box" style="background:#e0f2fe"><p>Gunakan tabel pengamatan agar data terorganisir!</p></div></div>
+        <div class="step-card"><div class="step-num-badge" style="background:#7c3aed">Langkah 3</div><h4>📝 Membuat Kerangka</h4><p>Susun kerangka sesuai struktur: pernyataan umum → deskripsi → simpulan.</p><div class="tip-box" style="background:#f3e8ff"><p>Kelompokkan data berdasarkan aspek yang diamati!</p></div></div>
+        <div class="step-card"><div class="step-num-badge" style="background:#16a34a">Langkah 4</div><h4>✍️ Mengembangkan Teks</h4><p>Kembangkan kerangka menjadi teks utuh dengan kaidah bahasa yang tepat dan EYD.</p><div class="tip-box" style="background:#dcfce7"><p>Baca ulang dan revisi sebelum dikumpulkan!</p></div></div>
+      </div>
+    </div>
+    <div class="audio-toast" id="toast7"></div>
+  </div>
+
+  <!-- S8 MENCOCOKKAN -->
+  <div class="slide" id="s8">
+    <div class="mat-header" style="background:#faf5ff;border-bottom-color:#ddd6fe"><div class="mat-badge" style="background:#7c3aed">LATIHAN — Hal. 7</div><h2 style="color:#6d28d9">🧩 Latihan Mencocokkan</h2></div>
+    <div style="flex:1;display:flex;gap:8px;padding:8px 14px">
+      <div style="flex:1;display:flex;flex-direction:column">
+        <div class="match-col"><h4>KONSEP / ISTILAH</h4><div id="mLeft"></div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;color:#ddd6fe;font-size:16px;padding:0 4px">↔</div>
+      <div style="flex:1;display:flex;flex-direction:column">
+        <div class="match-col"><h4>KETERANGAN / CONTOH</h4><div id="mRight"></div></div>
+      </div>
+    </div>
+    <div style="padding:0 14px 6px;display:flex;justify-content:space-between;align-items:center">
+      <div id="matchScore" style="font-size:11px;font-weight:700;color:#7c3aed;background:#f3e8ff;padding:4px 10px;border-radius:7px;flex:1;margin-right:8px">Klik kiri lalu klik kanan untuk mencocokkan ✨</div>
+      <button onclick="resetMatch()" style="background:#7c3aed;color:#fff;border:none;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:10px">🔄 Reset</button>
+    </div>
+    <div class="audio-toast" id="toast8"></div>
+  </div>
+
+  <!-- S9 PILIHAN GANDA -->
+  <div class="slide" id="s9">
+    <div class="mat-header" style="background:#f0fdf4;border-bottom-color:#d1fae5"><div class="mat-badge" style="background:#16a34a">EVALUASI — Hal. 8</div><h2 style="color:#166534">📋 Soal Pilihan Ganda</h2></div>
+    <div style="flex:1;padding:8px 18px;overflow-y:auto" id="pgBody"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 18px;border-top:1px solid #d1fae5">
+      <span style="font-size:10.5px;font-weight:700;color:#16a34a" id="pgProgress">Soal 1/5</span>
+      <button id="pgNext" onclick="nextPG()" style="background:#16a34a;color:#fff;border:none;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:10.5px;display:none">Soal Berikutnya →</button>
+      <span id="pgFinalScore" style="display:none;font-size:12px;font-weight:700;color:#16a34a"></span>
+    </div>
+    <div class="audio-toast" id="toast9"></div>
+  </div>
+
+  <!-- S10 BENAR SALAH -->
+  <div class="slide" id="s10">
+    <div class="mat-header" style="background:#fff9f0;border-bottom-color:#fed7aa"><div class="mat-badge" style="background:#d97706">EVALUASI — Hal. 9</div><h2 style="color:#92400e">✅ Pilihan Benar atau Salah</h2></div>
+    <div style="flex:1;padding:8px 18px" id="bsBody"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 18px;border-top:1px solid #fed7aa;background:#fffbeb">
+      <div><div style="font-size:9px;color:#6b7280">Skor Kamu</div><div style="font-size:15px;font-weight:700;color:#1a3a5c" id="bsScore">0/5</div></div>
+      <button onclick="resetBS()" style="background:#d97706;color:#fff;border:none;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:10.5px">🔄 Ulangi</button>
+    </div>
+    <div class="audio-toast" id="toast10"></div>
+  </div>
+
+  <!-- S11 KESIMPULAN -->
+  <div class="slide" id="s11">
+    <div class="mat-header"><div class="mat-badge">PENUTUP — Hal. 10</div><h2>📚 Kesimpulan & Daftar Pustaka</h2></div>
+    <div style="flex:1;padding:8px 18px;display:flex;gap:12px;overflow:hidden">
+      <div style="flex:1">
+        <div class="conc-box"><h4>📌 Kesimpulan</h4><ul><li>Teks LHO adalah laporan ilmiah berdasarkan pengamatan langsung terhadap objek</li><li>Struktur: Pernyataan Umum → Deskripsi Bagian → Deskripsi Manfaat/Simpulan</li><li>Kaidah: nomina, kalimat definisi & deskripsi, konjungsi, dan istilah ilmiah</li><li>Langkah: menentukan objek → observasi → kerangka → mengembangkan teks</li><li>Teks LHO bersifat objektif, faktual, sistematis, menggunakan bahasa baku</li></ul></div>
+        <div class="conc-box" style="border-color:#d1fae5;background:#f0fdf4"><h4 style="color:#166534">✨ Pesan Motivasi</h4><p style="font-size:10px;color:#374151;line-height:1.5;font-style:italic">"Mengamati adalah langkah pertama memahami dunia. Dengan menulis laporan observasi, kamu melatih berpikir ilmiah dan kritis!" — <strong>Marius I. Ponggu</strong></p></div>
+      </div>
+      <div style="width:190px">
+        <div class="dafpus">
+          <h4>📖 Daftar Pustaka</h4>
+          <div class="dafpus-item">Kemendikbud. (2016). <em>Bahasa Indonesia Kelas X.</em> Jakarta: Puskurbuk.</div>
+          <div class="dafpus-item">Kosasih, E. (2017). <em>Jenis-jenis Teks.</em> Bandung: Yrama Widya.</div>
+          <div class="dafpus-item">Priyatni, E.T. (2014). <em>Desain Pembelajaran BI dalam K13.</em> Jakarta: Bumi Aksara.</div>
+          <div class="dafpus-item">Mahsun. (2014). <em>Teks dalam Pembelajaran BI.</em> Jakarta: Rajawali Pers.</div>
+          <div class="dafpus-item">Permendikbud No. 24 Tahun 2016 tentang KI dan KD.</div>
+        </div>
+        <div style="text-align:center;margin-top:7px">
+          <div style="font-size:9px;color:#6b7280">Dikembangkan oleh</div>
+          <div style="font-size:11.5px;font-weight:700;color:#1a3a5c;margin-top:2px">Marius Irwanyanto Ponggu</div>
+          <div style="background:#0d6efd;color:#fff;font-size:8.5px;padding:2px 8px;border-radius:9px;margin-top:5px;display:inline-block">LUMI • 2024</div>
+        </div>
+      </div>
+    </div>
+    <div class="audio-toast" id="toast11"></div>
+  </div>
+</div>
+
+<script>
+var AC = null;
+var muted = false;
+
+function getAC(){
+  if(!AC){
+    try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+  }
+  return AC;
+}
+
+function playTone(cfg){
+  if(muted) return;
+  var ac = getAC();
+  if(!ac) return;
+  if(ac.state==='suspended') ac.resume();
+  cfg.forEach(function(c,i){
+    var o = ac.createOscillator();
+    var g = ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    o.type = c.type||'sine';
+    o.frequency.setValueAtTime(c.freq, ac.currentTime + (c.delay||0));
+    if(c.freq2) o.frequency.exponentialRampToValueAtTime(c.freq2, ac.currentTime+(c.delay||0)+(c.dur||0.15));
+    g.gain.setValueAtTime(0, ac.currentTime+(c.delay||0));
+    g.gain.linearRampToValueAtTime(c.vol||0.25, ac.currentTime+(c.delay||0)+0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+(c.delay||0)+(c.dur||0.15));
+    o.start(ac.currentTime+(c.delay||0));
+    o.stop(ac.currentTime+(c.delay||0)+(c.dur||0.15)+0.05);
+  });
+}
+
+function audioNav(){
+  playTone([
+    {freq:440,dur:0.08,vol:0.2,type:'sine'},
+    {freq:660,delay:0.09,dur:0.1,vol:0.18,type:'sine'}
+  ]);
+}
+
+function audioMenu(){
+  playTone([
+    {freq:523,dur:0.08,vol:0.2,type:'sine'},
+    {freq:659,delay:0.09,dur:0.08,vol:0.18,type:'sine'},
+    {freq:784,delay:0.18,dur:0.12,vol:0.2,type:'sine'}
+  ]);
+}
+
+function audioNext(){
+  playTone([
+    {freq:392,dur:0.06,vol:0.18,type:'triangle'},
+    {freq:523,delay:0.07,dur:0.06,vol:0.18,type:'triangle'},
+    {freq:659,delay:0.14,dur:0.1,vol:0.2,type:'triangle'}
+  ]);
+}
+
+function audioCorrect(){
+  playTone([
+    {freq:523,dur:0.1,vol:0.22,type:'sine'},
+    {freq:659,delay:0.11,dur:0.1,vol:0.2,type:'sine'},
+    {freq:784,delay:0.22,dur:0.08,vol:0.22,type:'sine'},
+    {freq:1047,delay:0.31,dur:0.18,vol:0.22,type:'sine'}
+  ]);
+}
+
+function audioWrong(){
+  playTone([
+    {freq:311,dur:0.12,vol:0.22,type:'sawtooth'},
+    {freq:233,delay:0.13,dur:0.18,vol:0.2,type:'sawtooth'}
+  ]);
+}
+
+function audioCover(){
+  playTone([
+    {freq:261,dur:0.1,vol:0.18,type:'sine'},
+    {freq:329,delay:0.11,dur:0.1,vol:0.18,type:'sine'},
+    {freq:392,delay:0.22,dur:0.1,vol:0.18,type:'sine'},
+    {freq:523,delay:0.33,dur:0.2,vol:0.2,type:'sine'},
+    {freq:659,delay:0.54,dur:0.25,vol:0.18,type:'sine'}
+  ]);
+}
+
+function showToast(page, msg){
+  var t = document.getElementById('toast'+page);
+  if(!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 1800);
+}
+
+var currentPage = 1;
+var totalPages = 10;
+var slideIds = ['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','s11'];
+var pageNames = ['Cover','Menu','Tujuan','Pengertian','Struktur','Kaidah','Langkah','Cocokkan','Pilihan Ganda','Benar/Salah','Kesimpulan'];
+
+function buildNav(){
+  var d = document.getElementById('navDots');
+  d.innerHTML = '';
+  for(var i=1;i<=totalPages;i++){
+    var b = document.createElement('button');
+    b.className = 'nav-dot' + (i===currentPage?' active':'');
+    b.title = pageNames[i-1];
+    (function(p){ b.onclick = function(){ navGoTo(p); }; })(i);
+    d.appendChild(b);
+  }
+  document.getElementById('pageLabel').textContent = currentPage + ' / ' + totalPages;
+  document.getElementById('prevBtn').disabled = (currentPage===1);
+  document.getElementById('nextBtn').disabled = (currentPage===totalPages);
+}
+
+function showPage(n){
+  slideIds.forEach(function(id,i){
+    var el = document.getElementById(id);
+    if(el) el.classList.toggle('active', i+1===n);
+  });
+  currentPage = n;
+  buildNav();
+}
+
+function navGoTo(n){
+  audioNav();
+  showPage(n);
+  showToast(n, '🔊 Navigasi halaman');
+}
+
+function changePage(d){
+  var nxt = Math.max(1, Math.min(totalPages, currentPage+d));
+  if(nxt===currentPage) return;
+  if(d>0){ audioNext(); showToast(nxt,'🔊 Halaman berikutnya'); }
+  else { audioNav(); showToast(nxt,'🔊 Halaman sebelumnya'); }
+  showPage(nxt);
+}
+
+function menuGo(n){
+  audioMenu();
+  showToast(n,'🔊 Menu dipilih');
+  showPage(n);
+}
+
+function goTo(n){ navGoTo(n); }
+
+function toggleMute(){
+  muted = !muted;
+  document.getElementById('muteBtn').textContent = muted ? '🔇' : '🔊';
+  document.getElementById('audioLbl').textContent = muted ? 'Audio OFF' : 'Audio ON';
+  if(!muted){ getAC(); audioNav(); }
+}
+
+var matchPairs=[
+  {left:'Pernyataan Umum',right:'Bagian pembuka teks LHO berisi klasifikasi objek'},
+  {left:'Deskripsi Bagian',right:'Penjelasan rinci ciri dan karakteristik objek'},
+  {left:'Kalimat Definisi',right:'"Harimau adalah hewan karnivora pemangsa"'},
+  {left:'Nomina',right:'Kata benda yang menjadi nama objek observasi'},
+  {left:'Objektif',right:'Berdasarkan fakta, bukan pendapat pribadi'},
+];
+var mSel=null, mMatched=0;
+
+function buildMatch(){
+  var leftData=[].concat(matchPairs);
+  var rightData=[].concat(matchPairs).sort(function(){return Math.random()-.5;});
+  var lEl=document.getElementById('mLeft');
+  var rEl=document.getElementById('mRight');
+  lEl.innerHTML=''; rEl.innerHTML='';
+  leftData.forEach(function(p,i){
+    var d=document.createElement('div');
+    d.className='match-item'; d.dataset.side='left'; d.dataset.idx=i;
+    d.textContent=p.left;
+    d.onclick=function(){ handleMatch(d,'left',i); };
+    lEl.appendChild(d);
+  });
+  rightData.forEach(function(p){
+    var origIdx=matchPairs.findIndex(function(x){return x.right===p.right;});
+    var d=document.createElement('div');
+    d.className='match-item'; d.dataset.side='right'; d.dataset.idx=origIdx;
+    d.textContent=p.right;
+    d.onclick=function(){ handleMatch(d,'right',origIdx); };
+    rEl.appendChild(d);
+  });
+  mSel=null; mMatched=0;
+  document.getElementById('matchScore').textContent='Klik kiri lalu klik kanan untuk mencocokkan ✨';
+}
+
+function handleMatch(el,side,idx){
+  if(el.classList.contains('matched')) return;
+  if(!mSel){
+    if(side==='left'){ mSel={el:el,idx:idx}; el.classList.add('selected'); }
+  } else {
+    if(side==='right'){
+      if(mSel.idx===idx){
+        el.classList.add('matched'); mSel.el.classList.remove('selected'); mSel.el.classList.add('matched');
+        mMatched++;
+        audioCorrect();
+        showToast(8,'✅ Cocok! Benar!');
+        document.getElementById('matchScore').textContent='Benar: '+mMatched+'/'+matchPairs.length+' pasang ✅';
+      } else {
+        el.classList.add('wrong'); mSel.el.classList.add('wrong');
+        audioWrong();
+        showToast(8,'❌ Tidak cocok, coba lagi');
+        setTimeout(function(){ el.classList.remove('wrong','selected'); mSel.el.classList.remove('wrong','selected'); },600);
+      }
+      mSel=null;
+    } else {
+      mSel.el.classList.remove('selected');
+      mSel={el:el,idx:idx}; el.classList.add('selected');
+    }
+  }
+}
+function resetMatch(){ buildMatch(); }
+
+var pgQuestions=[
+  {q:'Teks Laporan Hasil Observasi (LHO) bersifat…',opts:['Fiktif dan imajinatif','Objektif dan faktual','Subjektif dan pribadi','Persuasif dan mengajak','Naratif dan menghibur'],ans:1},
+  {q:'Bagian pertama dalam struktur teks LHO adalah…',opts:['Deskripsi bagian','Simpulan','Pernyataan umum/klasifikasi','Orientasi','Komplikasi'],ans:2},
+  {q:'Kalimat "Harimau adalah hewan karnivora terbesar" merupakan contoh kalimat…',opts:['Deskripsi','Narasi','Definisi','Argumentasi','Persuasi'],ans:2},
+  {q:'Kata yang termasuk nomina dalam teks LHO adalah…',opts:['Berlari, melompat, berenang','Hutan, ekosistem, populasi','Cepat, lincah, kuat','Sangat, selalu, sering','Tetapi, namun, melainkan'],ans:1},
+  {q:'Tujuan utama penulisan teks LHO adalah…',opts:['Menghibur pembaca','Mempengaruhi pendapat pembaca','Memberikan informasi faktual tentang objek yang diamati','Menceritakan pengalaman pribadi penulis','Membujuk pembaca melakukan sesuatu'],ans:2},
+];
+var pgCurrent=0, pgScore=0;
+
+function buildPG(){ pgCurrent=0; pgScore=0; showPGQ(0); document.getElementById('pgFinalScore').style.display='none'; document.getElementById('pgNext').style.display='none'; }
+
+function showPGQ(i){
+  if(i>=pgQuestions.length){
+    document.getElementById('pgBody').innerHTML='<div style="text-align:center;padding:16px"><div style="font-size:32px;margin-bottom:6px">🎉</div><div style="font-size:14px;font-weight:700;color:#166534">Selesai!</div></div>';
+    document.getElementById('pgProgress').textContent='Selesai';
+    document.getElementById('pgFinalScore').style.display='block';
+    var pct=Math.round(pgScore/pgQuestions.length*100);
+    document.getElementById('pgFinalScore').textContent='Skor: '+pgScore+'/'+pgQuestions.length+' ('+pct+'%)';
+    document.getElementById('pgNext').style.display='none';
+    if(pct>=60) audioCorrect(); else audioWrong();
+    return;
+  }
+  var q=pgQuestions[i];
+  document.getElementById('pgProgress').textContent='Soal '+(i+1)+'/'+pgQuestions.length;
+  document.getElementById('pgNext').style.display='none';
+  var letters=['A','B','C','D','E'];
+  var html='<div class="pg-qnum">Soal '+(i+1)+' dari '+pgQuestions.length+'</div>';
+  html+='<div class="pg-qtxt">'+q.q+'</div>';
+  html+='<div>';
+  q.opts.forEach(function(o,j){
+    html+='<div class="pg-opt" onclick="answerPG('+j+','+q.ans+',this)"><div class="opt-letter">'+letters[j]+'</div>'+o+'</div>';
+  });
+  html+='</div><div class="pg-feedback" id="pgFb"></div>';
+  document.getElementById('pgBody').innerHTML=html;
+}
+
+function answerPG(chosen,correct,el){
+  var opts=document.querySelectorAll('.pg-opt');
+  opts.forEach(function(o){ o.onclick=null; });
+  var fb=document.getElementById('pgFb');
+  if(chosen===correct){
+    el.classList.add('correct');
+    fb.className='pg-feedback show ok'; fb.textContent='✅ Jawaban benar! Hebat!';
+    audioCorrect(); showToast(9,'✅ Jawaban Benar!'); pgScore++;
+  } else {
+    el.classList.add('wrong'); opts[correct].classList.add('correct');
+    fb.className='pg-feedback show err'; fb.textContent='❌ Kurang tepat. Lihat jawaban yang benar (hijau).';
+    audioWrong(); showToast(9,'❌ Jawaban Salah');
+  }
+  pgCurrent++;
+  document.getElementById('pgNext').style.display='block';
+}
+function nextPG(){ audioNext(); showPGQ(pgCurrent); }
+
+var bsQuestions=[
+  {q:'Teks LHO menggunakan bahasa subjektif karena memuat pendapat pribadi penulis.',ans:false},
+  {q:'Struktur teks LHO: pernyataan umum, deskripsi bagian, dan deskripsi manfaat.',ans:true},
+  {q:'Nama ilmiah dalam teks LHO ditulis dengan huruf tegak (tidak miring).',ans:false},
+  {q:'Konjungsi "sehingga" menunjukkan hubungan sebab-akibat dalam kalimat.',ans:true},
+  {q:'Teks LHO dan teks deskripsi adalah jenis teks yang sama persis.',ans:false},
+];
+var bsScore=0;
+
+function buildBS(){
+  bsScore=0;
+  var html='';
+  bsQuestions.forEach(function(q,i){
+    html+='<div style="margin-bottom:7px"><div class="bs-qtxt">'+(i+1)+'. '+q.q+'</div>';
+    html+='<div class="bs-opts">';
+    html+='<button class="bs-btn b-true" id="bs'+i+'t" onclick="answerBS('+i+',true,'+q.ans+')">✅ BENAR</button>';
+    html+='<button class="bs-btn b-false" id="bs'+i+'f" onclick="answerBS('+i+',false,'+q.ans+')">❌ SALAH</button>';
+    html+='</div></div>';
+  });
+  document.getElementById('bsBody').innerHTML=html;
+  document.getElementById('bsScore').textContent='0/'+bsQuestions.length;
+}
+
+function answerBS(i,chosen,correct){
+  var bt=document.getElementById('bs'+i+'t');
+  var bf=document.getElementById('bs'+i+'f');
+  bt.onclick=null; bf.onclick=null;
+  var isCorrect=(chosen===correct);
+  if(isCorrect){
+    (chosen?bt:bf).classList.add('correct');
+    bsScore++;
+    audioCorrect(); showToast(10,'✅ Jawaban Benar!');
+  } else {
+    (chosen?bt:bf).classList.add('wrong');
+    (correct?bt:bf).classList.add('correct');
+    audioWrong(); showToast(10,'❌ Jawaban Salah');
+  }
+  document.getElementById('bsScore').textContent=bsScore+'/'+bsQuestions.length;
+}
+function resetBS(){ buildBS(); }
+
+buildNav();
+buildMatch();
+buildPG();
+buildBS();
+
+setTimeout(function(){ audioCover(); showToast(1,'🎵 Selamat datang di MPI LUMI!'); }, 400);
+</script>
